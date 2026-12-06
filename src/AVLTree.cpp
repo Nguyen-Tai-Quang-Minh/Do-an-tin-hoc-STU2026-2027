@@ -99,6 +99,9 @@ void AVLTree::insert(Sach Sach) {
 bool AVLTree::search(string ISBN) {
     return searchNode(root, ISBN) != nullptr;
 }
+AVLNode* AVLTree::search2(string ISBN) {
+    return searchNode(root, ISBN);
+}
 AVLNode* AVLTree::nodesearchreturns(string ISBN) {
     return searchNode(root, ISBN);
 }

@@ -7,6 +7,7 @@
 #include "DSPhieuMuon.h"
 #include "TransactionArray.h"
 #include "FileManager.h"
+#include "MuonTraManager.h"
 
 using namespace std;
 int main() {
@@ -18,7 +19,7 @@ int main() {
     
     // Quản lý file nhị phân (.dat) thông qua con trỏ FILE*
     FileManager fileManager("data/"); 
-
+    MuonTraManager muonTraMgr;
     // Tự động đọc dữ liệu từ file khi khởi động chương trình (Yêu cầu mục 3.6 & 4.8)
     fileManager.loadAll(libraryBooks, readerTable, borrowList, transactionHistory);
 
@@ -39,10 +40,10 @@ int main() {
                 cout << "\n--- 1. QUAN LY DANH MUC SACH ---\n";
                 cout << "[1] Them sach moi\n";
                 cout << "[2] Tim sach theo ISBN\n";
-                cout << "[3] Xoa / Sua thong tin\n";
+                cout << "[3] Xoa hoac Sua thong tin\n";
                 cout << "[4] In danh muc\n";
                 cout << "[5] Load tu file\n";
-                cout << "Chon thao tac sach [1-4]: ";
+                cout << "Chon thao tac sach [1-5]: ";
                 int subChoice;
                 cin >> subChoice;
                 cin.ignore();
@@ -97,9 +98,10 @@ int main() {
                         cout << "Nhap ISBN sach can sua: "; getline(cin, isbn);
                         cout << "Nhap Ten moi: "; getline(cin, title);
                         cout << "Nhap Tac gia moi: "; getline(cin, author);
+                        cout << "Nhap the loai moi: "; getline(cin, theloai);
                         cout << "Nhap Nam XB moi: "; cin >> year;
                         cout << "Nhap So luong moi: "; cin >> qty;
-                        cout << "Nhap the loai moi: "; cin >> theloai;
+                        
                         cin.ignore(3);
                         Sach s = Sach(isbn, title, author, theloai, year, qty);
                         if (libraryBooks.update(isbn, s)) {
@@ -128,9 +130,12 @@ int main() {
                 cout << "\n--- 2. QUAN LY DOC GIA (HASH TABLE) ---\n";
                 cout << "[1] Them doc gia\n";
                 cout << "[2] Tra cuu theo CMND\n";
-                cout << "[3] Thong ke theo loai the (Chua co)\n";
-                cout << "[4] load tu file\n";
-                cout << "Chon thao tac doc gia [1-3]: ";
+                cout << "[3] Xoa doc gia\n";
+                cout << "[4] Sua doc gia\n";
+                cout << "[5] Thong ke theo loai the (Chua co)\n";
+                cout << "[6] xuat ds doc gia\n";
+                cout << "[7] load tu file\n";
+                cout << "Chon thao tac doc gia [1-7]: ";
                 int subChoice;
                 cin >> subChoice;
                 cin.ignore();
@@ -140,7 +145,7 @@ int main() {
                     DocGia d;
                     cout << "Nhap CMND: "; getline(cin, d.CMND);
                     cout << "Nhap Ho ten: "; getline(cin, d.hoten);
-                    cout << "Nhap SĐT: "; getline(cin, d.sdt);
+                    cout << "Nhap SDT: "; getline(cin, d.sdt);
                     cout << "Nhap email: "; getline(cin, d.email);
                     cout << "Nhap loai the: "; getline(cin, d.loaithe);
 
@@ -156,12 +161,55 @@ int main() {
                              << " | Ho ten: " << r->Data.hoten
                              << " | email: " << r->Data.email
                              << " | loai the: " << r->Data.loaithe
-                             << " | SĐT: " << r->Data.sdt << "\n";
+                             << " | SDT: " << r->Data.sdt << "\n";
                     } else {
                         cout << "[Not Found] Khong tim thay doc gia co CMND nay!\n";
                     }
                 } 
+                else if(subChoice == 3){
+                    string cmnd;
+                    cout << "Nhap CMND can xoa: "; getline(cin, cmnd);
+                    HashNode* r = readerTable.search(cmnd);
+                    if (r) {
+                        cout << "[Tim thay] CMND: " << r->Data.CMND 
+                             << " | Ho ten: " << r->Data.hoten
+                             << " | email: " << r->Data.email
+                             << " | loai the: " << r->Data.loaithe
+                             << " | SDT: " << r->Data.sdt << "\n";
+                    } else {
+                        cout << "[Not Found] Khong tim thay doc gia co CMND nay!\n";
+                    }
+                    if (readerTable.remove(r->Data.CMND)){
+                        cout << "xoa thanh cong\n";
+                    }
+                    else
+                        cout << "xoa ko thanh\n";
+                }
                 else if (subChoice == 4) {
+                    //string cmnd, name, phone;
+                    string cmnd;
+                    cout <<"nhap cmnd dg can sua: ";
+                    getline(cin, cmnd);
+                    HashNode* d = readerTable.search(cmnd);
+                    
+                    if (d!=nullptr)
+                    {
+                        //cout << "Nhap CMND: "; getline(cin, d->Data.CMND);
+                        cout << "Nhap Ho ten: "; getline(cin, d->Data.hoten);
+                        cout << "Nhap SDT: "; getline(cin, d->Data.sdt);
+                        cout << "Nhap email: "; getline(cin, d->Data.email);
+                        cout << "Nhap loai the: "; getline(cin, d->Data.loaithe);
+                        readerTable.sua(d->Data.CMND, d);
+                    //readerTable.insert(d);
+                        cout << "[Success] Them doc gia vao bang bam thanh cong!\n";    
+                    }
+                    else
+                        cout << "ko dc\n";
+                } 
+                else if (subChoice == 6) {
+                    readerTable.printTable();
+                }
+                else if (subChoice == 7) {
                     if (fileManager.loadReaders(readerTable)) {
                         cout << "[Success] Nap danh sach doc gia tu file" << " thanh cong!\n";
                     } else {
@@ -175,11 +223,11 @@ int main() {
             }
             case 3: {
                 // --- 3. QUẢN LÝ MƯỢN - TRẢ SÁCH ---
-                cout << "\n--- 3. QUAN LY MUON - TRA SACH ---\n";
                 cout << "[1] Lap phieu muon\n";
-                cout << "[2] Xem danh sach phieu muon & Lich su giao dich\n";
-                cout << "[3] load tu file\n";
-                cout << "Chon thao tac [1-2]: ";
+                cout << "[2] Tra sach & Tinh tien phat\n";
+                cout << "[3] Xem danh sach phieu muon & Lich su giao dich\n";
+                cout << "[4] Load tu file\n";
+                cout << "Chon thao tac [1-3]: ";
                 int subChoice;
                 cin >> subChoice;
                 cin.ignore();
@@ -201,13 +249,29 @@ int main() {
                     t.timestamp = p.ngaymuon;
                     borrowList.addTicket(p);
                     transactionHistory.pushBack(t);
+
+                    muonTraMgr.lapPhieuMuon(
+                    t.transactionId, t.cmnd, t.isbn, p.ngaymuon, p.ngayhethan,
+                    libraryBooks, readerTable, borrowList, transactionHistory
+                    );
                     cout << "[Success] Lap phieu muon va ghi nhan lich su giao dich thanh cong!\n";
                 } 
                 else if (subChoice == 2) {
+                    string tid, rDate;
+                    long long fine = 0;
+                    cout << "Nhap Ma phieu muon can tra: "; getline(cin, tid);
+                    cout << "Nhap Ngay tra (YYYY-MM-DD): "; getline(cin, rDate);
+
+                    muonTraMgr.traSach(
+                        tid, rDate,
+                        libraryBooks, borrowList, transactionHistory, fine
+                    );
+                }
+                else if (subChoice == 3) {
                     borrowList.printTickets();
                     transactionHistory.printHistory();
                 }
-                else if (subChoice == 3) {
+                else if (subChoice == 4) {
                     bool tLoaded = fileManager.loadTickets(borrowList);
                     bool txLoaded = fileManager.loadTransactions(transactionHistory);
 
@@ -221,14 +285,14 @@ int main() {
             }
             case 4: {
                 // --- 4. GỢI Ý & TÌM KIẾM NÂNG CAO (Trie / Graph) ---
-                cout << "\n[Info] Chuc nang Gợi ý & Tìm kiếm nâng cao (Trie/Graph) thuoc Giai đoạn 4 (Tuần 8), hien tai chua co!\n";
+                cout << "\n[Info] Chuc nang goi y va tim kiem nang cao (Trie/Graph) thuoc Giai đoạn 4 (Tuan 8), hien tai chua co!\n";
                 break;
             }
             case 5: {
                 // --- 5. LƯU TRỮ & THOÁT CHƯƠNG TRÌNH ---
                 //fileManager.loadAll(libraryBooks, readerTable,  borrowList, transactionHistory);
                 fileManager.saveAll(libraryBooks, readerTable, borrowList, transactionHistory);
-                cout << "\n[Exit] Da tu động lưu toàn bộ dữ liệu xuống file nhị phân (.dat). Tam biệt!\n";
+                cout << "\n[Exit] Da tu dong luu du lieu vao file nhi phan (.dat). Tam biet!\n";
                 break;
             }
             default: {

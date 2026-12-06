@@ -20,6 +20,7 @@ public:
     ~AVLTree();
     void insert(Sach sach);
     bool search(string ISBN);
+    AVLNode* search2(string ISBN);
     bool xoa(string ISBN);
     void xuatNLR();
     AVLNode* getRoot() const { return root; }

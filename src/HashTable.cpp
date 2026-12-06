@@ -112,7 +112,8 @@ void HashTable::printTable() {
             cout << "Rong\n";
         } else {
             while (current) {
-                cout << " -> [" << current->Data.CMND << " | " << current->Data.hoten << "]";
+                cout << " -> [" << current->Data.CMND << " | " << current->Data.hoten << "]"
+                <<endl<< current->Data.email<< endl << current->Data.loaithe << endl << current->Data.sdt;
                 current = current->link;
             }
             cout << "\n";
